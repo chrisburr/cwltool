@@ -124,6 +124,7 @@ supportedProcessRequirements = [
     "http://commonwl.org/cwltool#InplaceUpdateRequirement",
     "http://commonwl.org/cwltool#CUDARequirement",
     "http://commonwl.org/cwltool#ShmSize",
+    "http://commonwl.org/cwltool#DirectAccessRequirement",
 ]
 
 cwl_files = (

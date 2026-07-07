@@ -263,3 +263,32 @@ $graph:
         than 0. Unit is optional and can be `b` (bytes), `k` (kilobytes), `m`
         (megabytes), or `g` (gigabytes). If you omit the unit, the default is
         bytes. If you omit the size entirely, the value is `64m`."
+- name: DirectAccessRequirement
+  type: record
+  extends: cwl:ProcessRequirement
+  inVocab: false
+  doc: |
+    Indicate that this process can consume its `File` inputs by direct access
+    to their `location` (for example, streaming an object-store or grid URL)
+    rather than requiring the runner to stage a local copy first.
+
+    When this requirement is present, a runner MAY leave a `File` input whose
+    `location` is a non-local IRI unstaged: `location` is preserved as an
+    access handle and `path` is left undefined (expressions and command lines
+    MUST NOT rely on `.path` for such inputs; use `.location`). This lets the
+    tool open/stream the data itself (e.g. with `xrdcp`, an S3 client, or a
+    ROOT/XRootD library).
+
+    This is a hint about *sufficiency*, not a new execution mode: a runner that
+    cannot provide direct access -- or for which the `location` is already a
+    local `file://` path -- MUST fall back to staging, at which point `.path`
+    is defined again and the process runs unchanged. A conforming document
+    using this requirement therefore runs everywhere, just more efficiently
+    where direct access is available.
+  fields:
+    class:
+      type: string
+      doc: 'cwltool:DirectAccessRequirement'
+      jsonldPredicate:
+        "_id": "@type"
+        "_type": "@vocab"

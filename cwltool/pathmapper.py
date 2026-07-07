@@ -80,11 +80,18 @@ class PathMapper:
         basedir: str,
         stagedir: str,
         separateDirs: bool = True,
+        direct_access: bool = False,
     ) -> None:
-        """Initialize the PathMapper."""
+        """Initialize the PathMapper.
+
+        If ``direct_access`` is set (see ``DirectAccessRequirement``), ``File``
+        objects whose ``location`` is a non-local IRI are recorded as unstaged
+        pass-through entries instead of being localized.
+        """
         self._pathmap: dict[str, MapperEnt] = {}
         self.stagedir = stagedir
         self.separateDirs = separateDirs
+        self.direct_access = direct_access
         self.setup(dedup(referenced_files), basedir)
 
     def visitlisting(
@@ -140,7 +147,12 @@ class PathMapper:
         else:
             path = obj["location"]
             ab = abspath(path, basedir)
-            if "contents" in obj and path.startswith("_:"):
+            if self.direct_access and urllib.parse.urlsplit(path).scheme not in ("", "file"):
+                # DirectAccessRequirement: the location is an access handle to be
+                # used in place (e.g. streamed by the tool). Do not stage it and
+                # do not stat/dereference it -- pass the location through unstaged.
+                self._pathmap[path] = MapperEnt(path, path, "File", False)
+            elif "contents" in obj and path.startswith("_:"):
                 self._pathmap[path] = MapperEnt(
                     obj["contents"],
                     tgt,

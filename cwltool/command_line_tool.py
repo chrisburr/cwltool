@@ -463,7 +463,16 @@ class CommandLineTool(Process):
         overrides; a regular method routes through the (interpreted-subclass
         aware) vtable instead.
         """
-        return PathMapper(reffiles, runtimeContext.basedir, stagedir, separateDirs)
+        direct_access, _ = self.get_requirement(
+            "http://commonwl.org/cwltool#DirectAccessRequirement"
+        )
+        return PathMapper(
+            reffiles,
+            runtimeContext.basedir,
+            stagedir,
+            separateDirs,
+            direct_access=direct_access is not None,
+        )
 
     def updatePathmap(
         self, outdir: str, pathmap: PathMapper, fn: CWLFileType | CWLDirectoryType

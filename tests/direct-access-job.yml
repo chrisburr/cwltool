@@ -1,0 +1,4 @@
+src:
+  class: File
+  location: x-remote://storage.example/dataset/a.root
+  basename: a.root
