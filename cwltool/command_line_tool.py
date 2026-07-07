@@ -447,13 +447,22 @@ class CommandLineTool(Process):
             )
         return CommandLineJob
 
-    @staticmethod
     def make_path_mapper(
+        self,
         reffiles: MutableSequence[CWLFileType | CWLDirectoryType],
         stagedir: str,
         runtimeContext: RuntimeContext,
         separateDirs: bool,
     ) -> PathMapper:
+        """Build the :py:class:`~cwltool.pathmapper.PathMapper` for these inputs.
+
+        This is an instance method (not a ``@staticmethod``) so that subclasses
+        can override it to supply a custom PathMapper. When cwltool is compiled
+        with mypyc, a ``@staticmethod`` here is dispatched as a direct native
+        call from ``job()``, which silently bypasses interpreted subclass
+        overrides; a regular method routes through the (interpreted-subclass
+        aware) vtable instead.
+        """
         return PathMapper(reffiles, runtimeContext.basedir, stagedir, separateDirs)
 
     def updatePathmap(
